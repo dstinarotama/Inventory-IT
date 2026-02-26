@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Inventory · Manajemen Barang</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+        }
+        /* header */
+        .header {
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0b2b4f;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .header h1 i {
+            color: #2a6df4;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 16px -6px rgba(0,40,100,0.15);
+        }
+        .subtitle {
+            color: #3a5670;
+            margin-top: 0.3rem;
+            font-size: 1rem;
+            border-left: 4px solid #2a6df4;
+            padding-left: 1rem;
+            background: #e9eef3;
+            border-radius: 0 12px 12px 0;
+            width: fit-content;
+            padding: 0.5rem 1.5rem 0.5rem 1rem;
+        }
+        /* form tambah barang */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 18px 35px -12px rgba(0,35,70,0.12);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(2px);
+        }
+        .form-title {
+            font-size: 1.4rem;
+            font-weight: 550;
+            color: #1e3b5c;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-title i {
+            color: #2a6df4;
+            background: #deeaff;
+            padding: 8px 10px;
+            border-radius: 16px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.3rem 1.8rem;
+            align-items: end;
+        }
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-field label {
+            font-weight: 550;
+            font-size: 0.85rem;
+            color: #2f4b70;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .input-field label i {
+            font-size: 0.9rem;
+            color: #2a6df4;
+            width: 18px;
+        }
+        .input-field input, .input-field select {
+            background: #f8fafd;
+            border: 1.5px solid #dbe1ea;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+            outline: none;
+            color: #101c2e;
+        }
+        .input-field input:focus, .input-field select:focus {
+            border-color: #2a6df4;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(42,109,244,0.15);
+        }
+        /* kondisi checklist (custom radio) */
+        .condition-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            background: #f8fafd;
+            padding: 0.6rem 1rem 0.6rem 1.8rem;
+            border-radius: 40px;
+            border: 1.5px solid #dbe1ea;
+            align-items: center;
+        }
+        .condition-option {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: #1f3c5a;
+        }
+        .condition-option input[type="radio"] {
+            accent-color: #2a6df4;
+            width: 1.1rem;
+            height: 1.1rem;
+            margin-right: 3px;
+            cursor: pointer;
+        }
+        .btn-add {
+            background: #0b2b4f;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.9rem 2rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #1f4b81;
+            letter-spacing: 0.3px;
+            margin-top: 6px;
+            box-shadow: 0 8px 18px -10px #0a2b4e;
+        }
+        .btn-add:hover {
+            background: #1a3f64;
+            transform: scale(1.02);
+            box-shadow: 0 12px 22px -10px #0f3a60;
+        }
+        .btn-add i {
+            font-size: 1.1rem;
+        }
+        /* tabel inventory */
+        .table-wrapper {
+            background: white;
+            border-radius: 28px;
+            padding: 1.2rem 1.2rem 0.2rem 1.2rem;
+            box-shadow: 0 18px 35px -12px rgba(18,40,70,0.12);
+            border: 1px solid rgba(0,0,0,0.02);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        th {
+            text-align: left;
+            padding: 1.2rem 0.8rem 0.9rem 0.8rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #4e6f92;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #dde5ef;
+        }
+        td {
+            padding: 1.1rem 0.8rem;
+            border-bottom: 1px solid #e8edf5;
+            color: #14273e;
+            font-weight: 450;
+            vertical-align: middle;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 90px;
+        }
+        .badge-baik { background: #dff0d8; color: #1f6d2f; }
+        .badge-rusak { background: #ffe2dd; color: #b13b2d; }
+        .badge-service { background: #fff1cf; color: #9d6b1c; }
+        .empty-row td {
+            padding: 3rem;
+            text-align: center;
+            color: #7f9bb9;
+            font-size: 1rem;
+            background: #fafdff;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1.15rem;
+            cursor: pointer;
+            color: #8aa2c0;
+            transition: 0.1s;
+            margin: 0 5px;
+        }
+        .action-btn:hover {
+            color: #d14b4b;
+        }
+        .btn-edit:hover {
+            color: #2a6df4;
+        }
+        .footer-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.2rem;
+            padding: 0.9rem 1rem 0.5rem 1rem;
+            color: #2f577b;
+            font-weight: 500;
+            background: #f0f5fe;
+            border-radius: 50px;
+        }
+        .stats span {
+            background: white;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            margin-left: 0.6rem;
+            font-weight: 600;
+            color: #1b3b5c;
+        }
+        .clear-btn {
+            background: transparent;
+            border: 1.5px solid #c8d5e6;
+            padding: 0.45rem 1.5rem;
+            border-radius: 40px;
+            color: #4f6d8f;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .clear-btn:hover {
+            background: #dbe3ef;
+            border-color: #8aa9cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fas fa-laptop"></i> IT Inventory Control</h1>
+            <div class="subtitle"><i class="fas fa-clipboard-list"></i> Pembelian · Brand · Penempatan · Checklist Kondisi</div>
+        </div>
+
+        <!-- FORM TAMBAH BARANG -->
+        <div class="card">
+            <div class="form-title"><i class="fas fa-plus-circle"></i> Tambah Barang Baru</div>
+            <div class="form-grid">
+                <!-- tanggal pembelian -->
+                <div class="input-field">
+                    <label><i class="fas fa-calendar-alt"></i> Tanggal Pembelian</label>
+                    <input type="date" id="tglBeli" value="2025-01-15">
+                </div>
+                <!-- brand -->
+                <div class="input-field">
+                    <label><i class="fas fa-tag"></i> Brand</label>
+                    <input type="text" id="brand" placeholder="Contoh: Dell, Logitech, Cisco" value="Dell">
+                </div>
+                <!-- penempatan -->
+                <div class="input-field">
+                    <label><i class="fas fa-location-dot"></i> Penempatan</label>
+                    <select id="penempatan">
+                        <option value="Ruang Server">🖥️ Ruang Server</option>
+                        <option value="IT Dept" selected>💼 IT Dept</option>
+                        <option value="Finance">💰 Finance</option>
+                        <option value="Marketing">📈 Marketing</option>
+                        <option value="Operational">⚙️ Operational</option>
+                        <option value="Gudang">📦 Gudang</option>
+                    </select>
+                </div>
+                <!-- kondisi (radio button checklist) -->
+                <div class="input-field" style="grid-column: span 1;">
+                    <label><i class="fas fa-clipboard-check"></i> Kondisi Barang</label>
+                    <div class="condition-group">
+                        <label class="condition-option">
+                            <input type="radio" name="kondisiBaru" value="Baik" checked> <span>✅ Baik</span>
+                        </label>
+                        <label class="condition-option">
+                            <input type="radio" name="kondisiBaru" value="Rusak"> <span>⚠️ Rusak</span>
+                        </label>
+                        <label class="condition-option">
+                            <input type="radio" name="kondisiBaru" value="Servis"> <span>🔧 Servis</span>
+                        </label>
+                    </div>
+                </div>
+                <!-- tombol tambah -->
+                <div class="input-field" style="justify-self: end;">
+                    <button class="btn-add" id="tambahBtn"><i class="fas fa-save"></i> Simpan Barang</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABEL INVENTORY -->
+        <div class="table-wrapper">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Tanggal Pembelian</th>
+                        <th>Brand</th>
+                        <th>Penempatan</th>
+                        <th>Kondisi</th>
+                        <th style="text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Akan diisi oleh JavaScript, contoh dummy data -->
+                </tbody>
+            </table>
+            <!-- footer summary & hapus semua -->
+            <div class="footer-stats">
+                <div class="stats" id="statsInfo">
+                    <i class="fas fa-boxes"></i> Total barang: <span id="totalCount">0</span>
+                </div>
+                <button class="clear-btn" id="hapusSemuaBtn"><i class="fas fa-trash-alt"></i> Hapus semua</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== DATA INIT (local storage) ==========
+            const STORAGE_KEY = 'itInventoryList';
+
+            // sample data jika kosong
+            const defaultItems = [
+                { id: 'id1', tglBeli: '2024-11-02', brand: 'Dell', penempatan: 'Ruang Server', kondisi: 'Baik' },
+                { id: 'id2', tglBeli: '2024-12-10', brand: 'Logitech', penempatan: 'IT Dept', kondisi: 'Baik' },
+                { id: 'id3', tglBeli: '2025-01-20', brand: 'Cisco', penempatan: 'Operational', kondisi: 'Servis' },
+                { id: 'id4', tglBeli: '2025-02-05', brand: 'HP', penempatan: 'Finance', kondisi: 'Rusak' },
+            ];
+
+            // Load atau inisialisasi data
+            let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || null;
+            if (!inventory || !Array.isArray(inventory) || inventory.length === 0) {
+                inventory = [...defaultItems];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+            }
+
+            // ========== ELEMEN DOM ==========
+            const tbody = document.getElementById('tableBody');
+            const totalSpan = document.getElementById('totalCount');
+            const tglInput = document.getElementById('tglBeli');
+            const brandInput = document.getElementById('brand');
+            const penempatanSelect = document.getElementById('penempatan');
+            const kondisiRadios = document.getElementsByName('kondisiBaru');
+            const tambahBtn = document.getElementById('tambahBtn');
+            const hapusSemuaBtn = document.getElementById('hapusSemuaBtn');
+
+            // ========== FUNGSI RENDER TABLE ==========
+            function renderTable() {
+                if (!tbody) return;
+                if (inventory.length === 0) {
+                    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><i class="fas fa-archive" style="opacity: 0.5; margin-right: 8px;"></i>Belum ada barang. Silakan tambah inventaris IT.</td></tr>`;
+                    totalSpan.innerText = '0';
+                    return;
+                }
+
+                let htmlRows = '';
+                inventory.forEach((item, index) => {
+                    // badge kondisi
+                    let kondisiClass = '';
+                    if (item.kondisi === 'Baik') kondisiClass = 'badge-baik';
+                    else if (item.kondisi === 'Rusak') kondisiClass = 'badge-rusak';
+                    else if (item.kondisi === 'Servis') kondisiClass = 'badge-service';
+
+                    // format tanggal agar lebih terbaca (optional)
+                    const tglDisplay = item.tglBeli || '-';
+
+                    htmlRows += `
+                        <tr data-id="${item.id}">
+                            <td><i class="far fa-calendar" style="color:#718ca0; width: 20px;"></i> ${tglDisplay}</td>
+                            <td><strong>${escapeHtml(item.brand) || '—'}</strong></td>
+                            <td><i class="fas fa-map-pin" style="color:#3f79c0; width: 18px;"></i> ${escapeHtml(item.penempatan)}</td>
+                            <td><span class="badge ${kondisiClass}">${item.kondisi}</span></td>
+                            <td style="text-align: center;">
+                                <button class="action-btn btn-edit" data-id="${item.id}" title="Edit Kondisi"><i class="fas fa-pen"></i></button>
+                                <button class="action-btn btn-delete" data-id="${item.id}" title="Hapus"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = htmlRows;
+                totalSpan.innerText = inventory.length;
+
+                // Attach event listener ke tombol delete & edit (via event delegation atau langsung)
+                // tapi karena tombol dibuat dinamis, pasang event listener di parent (tbody) lebih aman.
+                // Namun kita akan gunakan pendekatan delegation di tbody.
+            }
+
+            // utility kecil untuk escape (mencegah XSS sederhana)
+            function escapeHtml(unsafe) {
+                if (!unsafe) return unsafe;
+                return unsafe.replace(/[&<>"']/g, function(m) {
+                    if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;';
+                    if(m === '"') return '&quot;'; if(m === "'") return '&#039;';
+                    return m;
+                });
+            }
+
+            // ========== GET SELECTED KONDISI ==========
+            function getSelectedKondisi() {
+                for (let radio of kondisiRadios) {
+                    if (radio.checked) return radio.value;
+                }
+                return 'Baik'; // default
+            }
+
+            // ========== TAMBAH BARANG ==========
+            function tambahBarang() {
+                const tgl = tglInput.value;
+                const brand = brandInput.value.trim();
+                const penempatan = penempatanSelect.value;
+                const kondisi = getSelectedKondisi();
+
+                if (!tgl) {
+                    alert('Tanggal pembelian harus diisi.');
+                    return;
+                }
+                if (brand === '') {
+                    alert('Brand harus diisi.');
+                    return;
+                }
+
+                // buat ID simple (timestamp + random)
+                const newId = 'it_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+
+                const newItem = {
+                    id: newId,
+                    tglBeli: tgl,
+                    brand: brand,
+                    penempatan: penempatan,
+                    kondisi: kondisi
+                };
+
+                inventory.push(newItem);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+                renderTable();
+
+                // reset form ke nilai default (optional, biar cepat isi ulang)
+                // set ke tanggal hari ini? biarkan sesuai, tapi kita reset brand ke kosong?
+                // tidak reset total biar enak entry serial. hanya reset kondisi ke Baik.
+                document.querySelector('input[name="kondisiBaru"][value="Baik"]').checked = true;
+                brandInput.value = '';       // kosongkan biar ganti baru
+                brandInput.focus();
+                // tanggal biarkan sesuai, bisa ganti manual.
+            }
+
+            // ========== HAPUS ITEM ==========
+            function hapusItem(id) {
+                inventory = inventory.filter(item => item.id !== id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+                renderTable();
+            }
+
+            // ========== EDIT KONDISI (CYCLE: Baik -> Rusak -> Servis -> Baik) ==========
+            function editKondisi(id) {
+                const item = inventory.find(it => it.id === id);
+                if (!item) return;
+
+                // ganti kondisi berurutan
+                if (item.kondisi === 'Baik') item.kondisi = 'Rusak';
+                else if (item.kondisi === 'Rusak') item.kondisi = 'Servis';
+                else if (item.kondisi === 'Servis') item.kondisi = 'Baik';
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+                renderTable();
+            }
+
+            // ========== HAPUS SEMUA ==========
+            function hapusSemua() {
+                if (inventory.length === 0) return;
+                if (confirm('Hapus SEMUA data inventaris? Tindakan ini permanen.')) {
+                    inventory = [];
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+                    renderTable();
+                }
+            }
+
+            // ========== EVENT DELEGATION (untuk tombol hapus & edit) ==========
+            tbody.addEventListener('click', (e) => {
+                const target = e.target.closest('button');
+                if (!target) return;
+
+                const id = target.getAttribute('data-id');
+                if (!id) return;
+
+                if (target.classList.contains('btn-delete')) {
+                    e.preventDefault();
+                    if (confirm('Hapus barang ini dari inventaris?')) {
+                        hapusItem(id);
+                    }
+                }
+                else if (target.classList.contains('btn-edit')) {
+                    e.preventDefault();
+                    editKondisi(id);
+                }
+            });
+
+            // ========== TOMBOL TAMBAH ==========
+            tambahBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                tambahBarang();
+            });
+
+            // izinkan enter di field brand (optional)
+            brandInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    tambahBarang();
+                }
+            });
+
+            // ========== TOMBOL HAPUS SEMUA ==========
+            hapusSemuaBtn.addEventListener('click', hapusSemua);
+
+            // ========== INITIAL RENDER ==========
+            renderTable();
+
+            // update jika ada storage berubah di tab lain (sederhana)
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY) {
+                    inventory = JSON.parse(e.newValue) || defaultItems;
+                    renderTable();
+                }
+            });
+
+        })();
+    </script>
+    <!-- Catatan: Aplikasi inventaris IT dengan checklist kondisi, brand, penempatan, tanggal pembelian.
+         Menggunakan local storage. Tombol edit memutar kondisi (Baik➜Rusak➜Servis) -->
+</body>
+</html>
